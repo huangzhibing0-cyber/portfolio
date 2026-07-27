@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In | StudyFlow</title>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="login-body">
+
+  <div class="grid-overlay"></div>
+
+  <div class="login-container">
+    <div class="login-card">
+
+      <div class="card-tab">STU • 2026</div>
+
+      <div class="brand-mark">
+        <i class="fa-solid fa-graduation-cap"></i>
+      </div>
+
+      <h1>StudyFlow</h1>
+      <p class="subtitle">Cloud-based task management for coursework that doesn't wait.</p>
+
+      <div class="role-toggle" role="tablist" aria-label="Select role">
+        <button type="button" class="role-btn active" data-role="student" onclick="selectRole('student')">
+          <i class="fa-solid fa-user-graduate"></i> Student
+        </button>
+        <button type="button" class="role-btn" data-role="lecturer" onclick="selectRole('lecturer')">
+          <i class="fa-solid fa-chalkboard-user"></i> Lecturer
+        </button>
+      </div>
+
+      <form id="loginForm" onsubmit="return handleLogin(event)">
+        <div class="input-group">
+          <i class="fa-solid fa-envelope"></i>
+          <input type="email" id="email" placeholder="Campus email" value="Alexa@campus.edu" required />
+        </div>
+        <div class="input-group">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" id="password" placeholder="Password" value="student123" required />
+        </div>
+
+        <div id="loginError" class="error-msg">
+          <i class="fa-solid fa-triangle-exclamation"></i> That email/password pair isn't recognized for this role.
+        </div>
+
+        <button type="submit" class="btn-login">
+          <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign in to dashboard
+        </button>
+
+        <div class="hint">
+          <span id="hintText">Alexa@campus.edu · student123</span>
+        </div>
+      </form>
+    </div>
+
+    <p class="footnote">Firebase Authentication · Real-time Firestore sync · No premium paywall</p>
+  </div>
+
+  <script>
+    let selectedRole = 'student';
+
+    const CREDENTIALS = {
+      student:  { email: 'Alexa@campus.edu',  password: 'student123',  name: 'Alexa' },
+      lecturer: { email: 'Maya@campus.edu', password: 'lecturer123', name: 'Dr. Maya Chen' }
+    };
+
+    function selectRole(role) {
+      selectedRole = role;
+      document.querySelectorAll('.role-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.role === role);
+      });
+      const cred = CREDENTIALS[role];
+      document.getElementById('email').value = cred.email;
+      document.getElementById('password').value = cred.password;
+      document.getElementById('hintText').textContent = `${cred.email} · ${cred.password}`;
+      document.getElementById('loginError').classList.remove('show');
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const error = document.getElementById('loginError');
+      const cred = CREDENTIALS[selectedRole];
+
+      if (email === cred.email && password === cred.password) {
+        error.classList.remove('show');
+        const url = new URL('dashboard.html', window.location.href);
+        url.searchParams.set('role', selectedRole);
+        url.searchParams.set('name', cred.name);
+        window.location.href = url.toString();
+      } else {
+        error.classList.add('show');
+        document.getElementById('password').value = '';
+        document.getElementById('password').focus();
+      }
+      return false;
+    }
+  </script>
+</body>
+</html>
